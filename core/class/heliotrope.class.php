@@ -417,7 +417,7 @@ class heliotrope extends eqLogic {
     $this->checkAndUpdateCmd('sunrise', $sunrise);
     if ($sun_info['sunrise'] === true) { // jour toute la journée
       $daylen = 24 * 60;
-      log::add(__CLASS__, 'debug', __FUNCTION__, "Lat: $latitude Sunrise True");
+      log::add(__CLASS__, 'debug', __FUNCTION__ ." Lat: $latitude Sunrise True");
     } else if ($sun_info['sunrise'] === false) { // nuit toute la journée
       $daylen = 0;
       log::add(__CLASS__, 'debug', __FUNCTION__ ." Lat: $latitude Sunrise False");
@@ -446,20 +446,9 @@ class heliotrope extends eqLogic {
     $this->refreshWidget();
   }
 
-  public function getGeoloc($_infos = '') {
-    $return = array();
-    foreach (eqLogic::byType('geoloc') as $geoloc) {
-      foreach (geolocCmd::byEqLogicId($geoloc->getId()) as $geoinfo) {
-        if ($geoinfo->getConfiguration('mode') == 'fixe' || $geoinfo->getConfiguration('mode') == 'dynamic') {
-          $return[$geoinfo->getId()] = array('value' => $geoinfo->getName());
-        }
-      }
-    }
-    return $return;
-  }
-
   public static function setupCron() {
-    $setting = config::byKey('cron', __CLASS__);
+    $setting = intval(config::byKey('cron', __CLASS__, 5));
+    if ($setting < 1) $setting = 5;
     $cron = cron::byClassAndFunction(__CLASS__, 'pull');
     if (!is_object($cron)) {
       $cron = new cron();
